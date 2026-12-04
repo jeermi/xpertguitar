@@ -27,6 +27,8 @@ class LessonsTest {
                     b.chord?.let { assertTrue("${l.id} : $it", it in ids) }
                     b.example?.grid?.forEach { assertTrue("${l.id} : ${it.shapeId}", it.shapeId in ids) }
                 }
+                is Block.Scale -> fr.xpert.guitar.music.Scales.get(b.scaleId)
+                is Block.Tab -> assertTrue("${l.id} : tempo", b.bpm in 40..160)
                 else -> {}
             }
         }

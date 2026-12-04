@@ -55,7 +55,7 @@ fun HomeScreen(store: ProgressStore, nav: Nav) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Les bases pour bien démarrer, des accords et des rythmiques que l'appli écoute au micro, un accordeur et un métronome.",
+            "Les bases pour bien démarrer, des accords, des rythmiques et des solos que l'appli écoute au micro, des accompagnements, un accordeur et un métronome.",
             color = X.Texte2,
             style = MaterialTheme.typography.bodyLarge,
         )
@@ -73,9 +73,15 @@ fun HomeScreen(store: ProgressStore, nav: Nav) {
         ) { nav.go(Screen.Chords) }
         Spacer(Modifier.height(12.dp))
         MenuCard(
-            "🎯", "Exercices", "Accords justes, changements, rythmiques : l'appli écoute ta guitare",
+            "🎯", "Exercices", "Accords, rythmiques, échauffements, techniques, gammes et solos : l'appli écoute ta guitare",
             "${bests.size} exercice${if (bests.size > 1) "s" else ""} joué${if (bests.size > 1) "s" else ""} sur ${Exercises.all.size}",
         ) { nav.go(Screen.Exercises) }
+
+        Spacer(Modifier.height(12.dp))
+        MenuCard(
+            "🥁", "Backing tracks", "${fr.xpert.guitar.practice.Backings.all.size} accompagnements pour improviser : blues, rock, pop, ballade, funk",
+            null,
+        ) { nav.go(Screen.Backings) }
 
         SectionLabel("Outils")
         MenuCard("🎛️", "Accordeur", "Mi La Ré Sol Si Mi, au micro", null) { nav.go(Screen.Tuner) }

@@ -69,6 +69,10 @@ private class Summary(val record: SessionRecord, val stats: Stats)
 @Composable
 fun ExerciseScreen(id: String, engine: AudioEngine, store: ProgressStore, nav: Nav) {
     val ex = Exercises.byId(id) ?: return
+    if (ex.kind == ExerciseKind.NOTES) {
+        NotesExerciseScreen(ex, engine, store, nav)
+        return
+    }
     if (ex.kind != ExerciseKind.RHYTHM) {
         ChordTrainerScreen(ex, engine, store, nav)
         return
@@ -390,7 +394,7 @@ private fun RunningView(s: PracticeSession, mic: MicListener?, micThreshold: Flo
 }
 
 @Composable
-private fun StatChip(label: String, value: Int, color: Color) {
+fun StatChip(label: String, value: Int, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier
@@ -470,7 +474,7 @@ private fun SummaryView(ex: Exercise, sum: Summary, onRetry: () -> Unit, onNext:
     }
 }
 
-private fun placementAdvice(meanDeltaMs: Int): String = when {
+fun placementAdvice(meanDeltaMs: Int): String = when {
     meanDeltaMs <= -15 ->
         "Tu as tendance à jouer en avance (${-meanDeltaMs} ms en moyenne). C'est très courant : on se précipite. " +
             "Écoute le clic et laisse-le arriver avant de gratter."

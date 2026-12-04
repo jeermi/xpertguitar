@@ -66,6 +66,29 @@ class StrumPlayer private constructor(
             }, bars * rhythm.beatsPerBar * 60_000L / bpm + 400L)
         }
 
+        /** Une phrase en tablature, jouée une fois au tempo [bpm], avec un clic de décompte. */
+        fun phrase(engine: AudioEngine, phrase: fr.xpert.guitar.music.Phrase, bpm: Int): StrumPlayer {
+            val s = engine.sounds
+            val stepSec = 60.0 / bpm / phrase.stepsPerBeat
+            // Sons préparés ici (hors du thread audio) : bends, slides, vibratos.
+            val sounds = phrase.notes.mapIndexed { i, n ->
+                val curve = NoteJudge.pitchCurve(n, phrase.notes.getOrNull(i - 1))
+                if (curve == null) s.note(n.fretMidi)
+                else s.bent("lesson-$i-${n.string}-${n.fret}-${n.tech}-${n.vibrato}-$bpm-${phrase.hashCode()}", n.fretMidi, n.len * stepSec + 0.4, curve)
+            }
+            val countIn = phrase.beatsPerBar
+            return StrumPlayer(engine, { start, sr, sink ->
+                val beat = sr * 60.0 / bpm
+                for (b in 0 until countIn) sink((start + b * beat).toLong(), if (b == 0) s.clickAccent else s.click, 0.5f, -1)
+                val t0 = start + countIn * beat
+                phrase.notes.forEachIndexed { i, n ->
+                    val snd = sounds[i] ?: return@forEachIndexed
+                    sink((t0 + n.step * stepSec * sr).toLong(), snd, if (n.tech.picked) 0.8f else 0.65f, NoteSession.LEAD_GROUP)
+                }
+                sink((t0 + phrase.totalSteps * stepSec * sr).toLong(), s.silence, 0f, NoteSession.LEAD_GROUP)
+            }, ((countIn * 60.0 / bpm + phrase.totalSteps * stepSec) * 1000).toLong() + 500L)
+        }
+
         /** Une seule note (accordeur : la corde à vide de référence). */
         fun note(engine: AudioEngine, midi: Int, string: Int): StrumPlayer =
             StrumPlayer(engine, { start, _, sink ->

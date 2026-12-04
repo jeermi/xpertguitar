@@ -3,6 +3,7 @@ package fr.xpert.guitar.practice
 import fr.xpert.guitar.audio.StrumDir
 import fr.xpert.guitar.audio.StrumKind
 import fr.xpert.guitar.music.Chords
+import fr.xpert.guitar.music.Phrase
 import fr.xpert.guitar.music.Shape
 
 /** Un coup de médiator à jouer : [step] = indice de pas dans la mesure. */
@@ -74,6 +75,8 @@ enum class ExerciseKind {
     CHANGES,
     /** Rythmique avec métronome : placement de chaque coup et justesse de chaque accord. */
     RHYTHM,
+    /** Tablature avec métronome (gammes, techniques, licks, solos) : justesse et placement de chaque note. */
+    NOTES,
 }
 
 data class Exercise(
@@ -83,7 +86,7 @@ data class Exercise(
     val description: String,
     val tip: String,
     val kind: ExerciseKind,
-    /** Accords à travailler (CHORD_CHECK, CHANGES) ou grille d'accords (RHYTHM). */
+    /** Accords à travailler (CHORD_CHECK, CHANGES) ou grille d'accords (RHYTHM). Vide pour NOTES. */
     val chords: List<Slot>,
     val rhythm: Rhythm? = null,
     val startBpm: Int = 60,
@@ -91,6 +94,12 @@ data class Exercise(
     val rampStep: Int = 4,
     /** Monter le tempo toutes les N mesures. */
     val rampEveryBars: Int = 4,
+    /** Tablature à jouer (NOTES). */
+    val phrase: Phrase? = null,
+    /** Accompagnement (identifiant de Backings) joué avec la phrase (NOTES). */
+    val backing: String? = null,
+    /** Gamme utilisée (NOTES), affichée avec la tablature. */
+    val scaleId: String? = null,
 ) {
     val gridBars: Int get() = chords.sumOf { it.bars }
 

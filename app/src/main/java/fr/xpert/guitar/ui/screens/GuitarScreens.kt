@@ -415,6 +415,20 @@ fun CreditsScreen(nav: Nav) {
                 )
             }
             XCard {
+                Text("🥁 Batterie des accompagnements", color = X.Jaune, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "« Virtuosity Drums » de Versilian Studios (Samuel Gossner), joués par Austin McMahon : les mêmes échantillons que XPert Drum.",
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Licence CC0 (domaine public). Source : github.com/sfzinstruments/virtuosity_drums. " +
+                        "La basse des accompagnements est faite avec les notes étouffées de la guitare, jouées une octave plus bas.",
+                    color = X.Texte2,
+                )
+            }
+            XCard {
                 Text("👂 Comment l'appli reconnaît tes accords", color = X.Jaune, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -426,13 +440,15 @@ fun CreditsScreen(nav: Nav) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Le rythme, lui, est jugé sur les attaques du médiator, comme dans XPert Drum.",
+                    "Le rythme, lui, est jugé sur les attaques du médiator, comme dans XPert Drum. Pour les notes seules " +
+                        "(gammes, techniques, solos), l'appli mesure la hauteur de la note toutes les 10 ms et vérifie que la bonne " +
+                        "note domine pendant sa durée.",
                     color = X.Texte2,
                 )
             }
             XCard {
                 Text("XPert Guitare", color = X.Jaune, style = MaterialTheme.typography.titleMedium)
-                Text("Appli personnelle d'entraînement à la guitare électrique rythmique, de la famille XPert.", color = X.Texte2)
+                Text("Appli personnelle d'entraînement à la guitare électrique (rythmique, technique et solo), de la famille XPert.", color = X.Texte2)
             }
             Spacer(Modifier.height(16.dp))
         }
