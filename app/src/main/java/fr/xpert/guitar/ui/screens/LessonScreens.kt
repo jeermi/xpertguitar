@@ -1,5 +1,8 @@
 package fr.xpert.guitar.ui.screens
 
+import fr.xpert.guitar.music.Scales
+import fr.xpert.guitar.ui.components.ScaleDiagram
+import fr.xpert.guitar.ui.components.TabStaff
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,6 +102,7 @@ fun LessonScreen(id: String, engine: AudioEngine, store: ProgressStore, nav: Nav
                 is Block.Advice -> current.example?.let { StrumPlayer.rhythm(engine, it.rhythm, it.grid, it.bpm, it.bars, it.click) }
                     ?: current.chord?.let { StrumPlayer.chord(engine, Chords.get(it), arpeggio = false) }
                 is Block.Chord -> StrumPlayer.chord(engine, Chords.get(current.shapeId))
+                is Block.Tab -> StrumPlayer.phrase(engine, current.phrase, current.bpm)
                 else -> null
             }
             if (player != null) {
@@ -197,6 +201,23 @@ private fun BlockView(
                     SecondaryButton(if (isPlaying) "■ Arrêter" else "🔊 Écouter") { onPlay(b) }
                 }
             }
+        }
+        is Block.Tab -> XCard {
+            Text(b.title, style = MaterialTheme.typography.titleMedium, color = X.Jaune)
+            Spacer(Modifier.height(8.dp))
+            TabStaff(b.phrase)
+            Spacer(Modifier.height(8.dp))
+            Text(b.text, style = MaterialTheme.typography.bodyLarge, color = X.Texte)
+            Spacer(Modifier.height(12.dp))
+            SecondaryButton(if (isPlaying) "■ Arrêter" else "▶ Écouter") { onPlay(b) }
+        }
+        is Block.Scale -> XCard {
+            val sc = Scales.get(b.scaleId)
+            Text(sc.name, style = MaterialTheme.typography.titleMedium, color = X.Jaune)
+            Spacer(Modifier.height(8.dp))
+            ScaleDiagram(sc)
+            Spacer(Modifier.height(8.dp))
+            Text(b.text, style = MaterialTheme.typography.bodyLarge, color = X.Texte)
         }
         is Block.Tip -> Callout("💡 Astuce", b.text, X.Jaune, X.Jaune)
         is Block.Warning -> Callout("⚠️ Attention", b.text, X.Orange, X.OrangeTexte)

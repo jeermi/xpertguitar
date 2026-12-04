@@ -1,5 +1,7 @@
 package fr.xpert.guitar.content
 
+import fr.xpert.guitar.music.Phrase
+import fr.xpert.guitar.music.tab
 import fr.xpert.guitar.practice.Rhythm
 import fr.xpert.guitar.practice.Slot
 import fr.xpert.guitar.practice.grid
@@ -23,6 +25,12 @@ sealed interface Block {
 
     /** Un accord : diagramme + écoute. */
     data class Chord(val shapeId: String, val text: String) : Block
+
+    /** Une phrase en tablature, à écouter. */
+    data class Tab(val phrase: Phrase, val bpm: Int, val title: String, val text: String) : Block
+
+    /** Une position de gamme sur le manche. */
+    data class Scale(val scaleId: String, val text: String) : Block
 
     data class Tip(val text: String) : Block
     data class Warning(val text: String) : Block
@@ -258,6 +266,150 @@ object Lessons {
                 ),
                 Block.Warning(
                     "Protège tes oreilles : à fort volume, des bouchons d'oreilles en mousse ou de musicien. Une perte d'audition ne se répare pas."
+                ),
+            ),
+        ),
+        Lesson(
+            "echauffement", "🤲", "S'échauffer et détendre la main gauche",
+            "Étirements doux, juste assez de pression, et les astuces pour poser les accords sans effort.",
+            listOf(
+                Block.Text(
+                    "Une main crispée est lente, se fatigue vite et fait friser les cordes. Avant de jouer vite, on apprend à jouer détendu : " +
+                        "c'est ce qui rend les accords et les changements faciles."
+                ),
+                Block.Advice(
+                    "Deux minutes avant de jouer : secoue doucement les mains, ouvre et ferme les poings dix fois, fais tourner les poignets, " +
+                        "puis tire très doucement chaque doigt vers l'arrière, sans forcer. Relâche les épaules.",
+                    Illus.RELAX_SHOULDERS, "Deux minutes d'étirements doux",
+                ),
+                Block.Advice(
+                    "Le pouce se pose derrière le manche, à peu près en face du majeur. Il sert d'appui, il ne serre pas. " +
+                        "Test : soulève le pouce pendant un accord. S'il sonne encore (grâce au poids du bras), ta main est détendue.",
+                    Illus.THUMB_BEHIND, "Le pouce ne serre pas",
+                ),
+                Block.Advice(
+                    "Pose un accord et appuie jusqu'à ce qu'il sonne bien. Relâche peu à peu jusqu'à ce que ça frise, puis ré-appuie juste ce qu'il faut. " +
+                        "Ce minimum est bien plus faible que ce qu'on croit. Exercice « Juste assez de pression » au niveau 10.",
+                    Illus.FINGERTIPS, "Juste assez de pression",
+                ),
+                Block.Advice(
+                    "Plus le doigt est près de la frette, moins il faut appuyer. Juste derrière la frette, pas dessus.",
+                    Illus.NEAR_FRET, "Près de la frette = moins d'effort",
+                ),
+                Block.Section("S'échauffer en 3 minutes"),
+                Block.Tab(
+                    tab(2, "6:5 6:6 6:7 6:8 5:5 5:6 5:7 5:8"), 70, "Le chromatique 1-2-3-4",
+                    "Un doigt par case, de l'index à l'auriculaire, sur chaque corde. Lentement, en gardant les doigts près des cordes. " +
+                        "Puis l'araignée (niveau 9) pour l'indépendance des doigts.",
+                ),
+                Block.Section("Poser les accords plus facilement"),
+                Block.Text(
+                    "Le doigt pivot : quand un doigt est à la même place dans deux accords, il ne bouge pas. De La mineur à Do, l'index et le majeur restent ; " +
+                        "seul l'annulaire voyage. De Do au petit Fa, l'index reste sur la corde de Si."
+                ),
+                Block.Text(
+                    "Le doigt guide : quand un doigt reste sur la même corde d'un accord à l'autre, fais-le glisser le long de la corde sans le décoller."
+                ),
+                Block.Text(
+                    "L'accord fantôme : forme l'accord en l'air, un centimètre au-dessus des cordes, puis pose tous les doigts ensemble. " +
+                        "Répète dix fois sans gratter. C'est la mémoire de la forme qui rend le changement rapide."
+                ),
+                Block.Tip(
+                    "Routine de 5 minutes : étirements, chromatique en 5e case, araignée, puis deux changements d'accords d'une minute. " +
+                        "Tout est dans les niveaux 9 et 10 des exercices."
+                ),
+                Block.Warning(
+                    "Le bout des doigts peut être sensible les premières semaines : c'est normal. Une douleur dans le poignet, l'avant-bras " +
+                        "ou des fourmillements, non : arrête-toi, repose-toi, et vérifie ta posture."
+                ),
+            ),
+        ),
+        Lesson(
+            "techniques", "🎼", "Lire une tablature et les techniques du solo",
+            "La tablature, le hammer-on, le pull-off, le slide, le bend et le vibrato.",
+            listOf(
+                Block.Advice(
+                    "Une tablature a six lignes : une par corde. Attention, la ligne du haut est la corde la plus aiguë (Mi aigu, 1re corde), " +
+                        "celle du bas la plus grave. Le chiffre posé sur une ligne est la case à jouer, 0 = corde à vide. On lit de gauche à droite.",
+                    Illus.STRING_NUMBERS, "Lire une tablature",
+                ),
+                Block.Tab(
+                    tab(2, "4:2 - 4:0 - 5:2 - 5:0 -"), 80, "Exemple",
+                    "Corde de Ré case 2, corde de Ré à vide, corde de La case 2, corde de La à vide.",
+                ),
+                Block.Advice(
+                    "Pour les notes seules, le médiator fait des petits gestes, en alternant bas et haut. Pose légèrement la tranche de la main droite " +
+                        "sur les cordes graves pour qu'elles ne résonnent pas toutes seules.",
+                    Illus.PICK_TIP, "Le médiator pour les notes seules",
+                ),
+                Block.Section("Les notes liées"),
+                Block.Tab(
+                    tab(2, "3:5 - 3:7h - - - - -"), 70, "Hammer-on (h)",
+                    "Joue la 5e case au médiator, puis frappe la 7e case avec l'annulaire, fort et net, sans regratter : la note sonne grâce au doigt.",
+                ),
+                Block.Tab(
+                    tab(2, "3:7 - 3:5p - - - - -"), 70, "Pull-off (p)",
+                    "Les deux doigts sont posés. Joue la 7e case, puis retire l'annulaire en tirant légèrement la corde vers le sol : la 5e case sonne.",
+                ),
+                Block.Tab(
+                    tab(2, "3:5 - 3:7/ - 3:5\\ - - -"), 70, "Slide (/ et \\)",
+                    "Glisse le doigt d'une case à l'autre sans relâcher la pression. Le trait montant / va vers l'aigu, le trait descendant \\ vers le grave.",
+                ),
+                Block.Section("Bend et vibrato"),
+                Block.Tab(
+                    tab(2, "2:5 - - - 3:7b - - -"), 70, "Bend (↑)",
+                    "On pousse la corde vers le haut pour monter la note. « 1 » = un ton (deux cases), « ½ » = un demi-ton. " +
+                        "L'astuce : joue d'abord la note visée (ici la corde de Si à la 5e case), puis bende jusqu'à l'entendre.",
+                ),
+                Block.Tab(
+                    tab(2, "1:5~ - - - - - - -"), 70, "Vibrato (~)",
+                    "On pousse et relâche la corde régulièrement, à peine, environ cinq fois par seconde. Le mouvement vient du poignet, comme pour un bend.",
+                ),
+                Block.Tip(
+                    "Tout ce que la main gauche fait seule (hammer, pull, slide) doit sonner presque aussi fort qu'une note jouée au médiator. " +
+                        "Commence lentement : la netteté d'abord, la vitesse ensuite."
+                ),
+            ),
+        ),
+        Lesson(
+            "improviser", "🎤", "Improviser : gammes et backing tracks",
+            "La pentatonique, la gamme blues, et comment faire de la musique avec cinq notes.",
+            listOf(
+                Block.Text(
+                    "Improviser, c'est inventer une mélodie sur un accompagnement. Pour commencer, on utilise une gamme de cinq notes, " +
+                        "la pentatonique : sur la bonne grille, aucune de ses notes ne sonne vraiment faux."
+                ),
+                Block.Scale(
+                    "penta-mi-0",
+                    "La plus simple : deux notes par corde, avec les cordes à vide. Elle marche sur les grilles en Mi mineur (et en Sol majeur).",
+                ),
+                Block.Advice(
+                    "Dans une position de gamme, on garde la main au même endroit et on attribue un doigt par case : l'index pour la case la plus basse, " +
+                        "puis majeur, annulaire, auriculaire. La main ne se déplace pas.",
+                    Illus.FINGER_NUMBERS, "Un doigt par case",
+                ),
+                Block.Scale(
+                    "penta-la-5",
+                    "La même forme qu'on peut déplacer partout sur le manche. En 5e case, c'est la pentatonique de La, celle de milliers de solos rock et blues.",
+                ),
+                Block.Scale(
+                    "blues-la-5",
+                    "On ajoute une note de passage, la « blue note » : la gamme blues. Elle ne se tient pas, elle se traverse.",
+                ),
+                Block.Section("Faire de la musique avec cinq notes"),
+                Block.Text(
+                    "Joue peu de notes, mais bien. Laisse des silences : une phrase, puis une pause, comme quand on parle. " +
+                        "Répète un petit motif deux ou trois fois en changeant une note. Pose une question (une phrase qui finit en l'air), " +
+                        "puis réponds-y (une phrase qui finit sur la note « maison », en orange sur les diagrammes)."
+                ),
+                Block.Tab(
+                    tab(3, "3:7b - - - - 3:7r 3:5p - 4:7 - - - | 1:5 - - 2:8 - 2:5 4:7~ - - - - -"), 80, "Un lick de blues",
+                    "Un bend, un relâché, un pull-off, et on finit sur La avec du vibrato. Les licks sont des petites phrases toutes faites : " +
+                        "on les apprend, puis on les mélange et on les déforme.",
+                ),
+                Block.Tip(
+                    "Lance un backing track (accueil, « Backing tracks ») et improvise avec seulement trois notes de la gamme. Quand ça sonne, ajoute-en une. " +
+                        "Puis rejoue les licks du niveau 13 dessus, à ta façon."
                 ),
             ),
         ),

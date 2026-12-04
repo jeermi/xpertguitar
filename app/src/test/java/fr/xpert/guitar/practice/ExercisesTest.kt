@@ -15,7 +15,7 @@ class ExercisesTest {
         assertEquals("identifiants uniques", all.size, all.map { it.id }.toSet().size)
         val ids = Chords.all.map { it.id }.toSet()
         for (ex in all) {
-            assertTrue("${ex.id} : accords", ex.chords.isNotEmpty())
+            assertTrue("${ex.id} : accords", ex.kind == ExerciseKind.NOTES || ex.chords.isNotEmpty())
             for (s in ex.chords) assertTrue("${ex.id} : ${s.shapeId}", s.shapeId in ids)
             assertTrue("${ex.id} : niveau", Exercises.levelName(ex.level).isNotEmpty())
             if (ex.kind == ExerciseKind.RHYTHM) {

@@ -73,6 +73,11 @@ fun ProgressScreen(store: ProgressStore, nav: Nav) {
                                     Spacer(Modifier.width(6.dp))
                                     Pill(if (b.bpm > 0) "${b.bpm} BPM" else "< 80 %")
                                 }
+                                ExerciseKind.NOTES -> {
+                                    if (b.chordAccuracy >= 0) Pill("Notes justes ${b.chordAccuracy} %", if (b.chordAccuracy >= 80) X.Vert else X.Jaune)
+                                    Spacer(Modifier.width(6.dp))
+                                    Pill(if (b.bpm > 0) "${b.bpm} BPM" else "< 80 %")
+                                }
                             }
                         }
                         Spacer(Modifier.height(4.dp))

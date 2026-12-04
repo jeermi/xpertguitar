@@ -2,14 +2,29 @@ package fr.xpert.guitar.practice
 
 import fr.xpert.guitar.practice.ExerciseKind.CHANGES
 import fr.xpert.guitar.practice.ExerciseKind.CHORD_CHECK
+import fr.xpert.guitar.practice.ExerciseKind.NOTES
 import fr.xpert.guitar.practice.ExerciseKind.RHYTHM
+import fr.xpert.guitar.music.Phrase
+import fr.xpert.guitar.music.tab
 
 /**
- * Parcours de guitare rythmique : poser les premiers accords, les enchaîner,
+ * Parcours de guitare : poser les premiers accords, les enchaîner,
  * puis gratter en rythme (noires, croches, rythmique pop), power chords étouffés,
  * styles (ballade 6/8, reggae, funk) et accords barrés.
+ * Ensuite, en tablature : échauffements, main gauche, techniques (hammer-on, pull-off,
+ * slide, bend, vibrato), gammes pour le solo, licks et solos simples sur accompagnement.
  */
 object Exercises {
+    /** Un exercice en tablature, jugé note par note. */
+    private fun notes(
+        id: String, level: Int, title: String, description: String, tip: String,
+        phrase: Phrase, startBpm: Int, targetBpm: Int,
+        backing: String? = null, scale: String? = null, rampStep: Int = 4,
+    ) = Exercise(
+        id, level, title, description, tip, NOTES, emptyList(), null, startBpm, targetBpm, rampStep,
+        rampEveryBars = maxOf(4, phrase.bars), phrase = phrase, backing = backing, scaleId = scale,
+    )
+
     private val quarters = rhythm(1, "DDDD")
     private val halfNotes = rhythm(2, "D...D...")
     private val wholeNote = rhythm(1, "D...")
@@ -233,6 +248,283 @@ object Exercises {
             "Fa et Sol ont la même forme : déplace la main de deux cases sans relâcher complètement.",
             RHYTHM, grid("C F-barre G-barre C"), eighths, 60, 96,
         ),
+
+        // 9. Échauffement
+        notes(
+            "ech-chroma-5", 9, "Échauffement doux en 5e case",
+            "Quatre cases, un doigt par case (index en 5e, auriculaire en 8e), en montant puis en descendant les six cordes.",
+            "Commence toujours tes séances par là. Main gauche détendue, pouce derrière le manche face au majeur. " +
+                "Les doigts restent tout près des cordes, même quand ils ne jouent pas.",
+            tab(2, "6:5 6:6 6:7 6:8 5:5 5:6 5:7 5:8 | 4:5 4:6 4:7 4:8 3:5 3:6 3:7 3:8 | 2:5 2:6 2:7 2:8 1:5 1:6 1:7 1:8 | " +
+                "1:8 1:7 1:6 1:5 2:8 2:7 2:6 2:5 | 3:8 3:7 3:6 3:5 4:8 4:7 4:6 4:5 | 5:8 5:7 5:6 5:5 6:8 6:7 6:6 6:5"),
+            50, 100,
+        ),
+        notes(
+            "ech-chroma-1", 9, "Chromatique 1-2-3-4 en 1re case",
+            "Le même exercice tout en bas du manche, là où les cases sont les plus larges : les doigts s'écartent davantage.",
+            "Si l'écart fait mal, reviens en 5e case. Ne force jamais : l'écart vient avec les semaines. " +
+                "Laisse le poignet un peu plus en avant, sous le manche.",
+            tab(2, "6:1 6:2 6:3 6:4 5:1 5:2 5:3 5:4 | 4:1 4:2 4:3 4:4 3:1 3:2 3:3 3:4 | 2:1 2:2 2:3 2:4 1:1 1:2 1:3 1:4 | " +
+                "1:4 1:3 1:2 1:1 2:4 2:3 2:2 2:1 | 3:4 3:3 3:2 3:1 4:4 4:3 4:2 4:1 | 5:4 5:3 5:2 5:1 6:4 6:3 6:2 6:1"),
+            50, 100,
+        ),
+        notes(
+            "ech-araignee", 9, "L'araignée",
+            "Index et annulaire sur une corde, majeur et auriculaire sur la suivante, et on avance corde par corde : la main se « promène » comme une araignée.",
+            "Ne bouge qu'un doigt à la fois, les autres restent posés ou juste au-dessus des cordes. " +
+                "C'est lent et un peu déroutant au début : c'est justement ce qui rend les doigts indépendants.",
+            tab(2, "6:5 5:7 6:6 5:8 5:5 4:7 5:6 4:8 | 4:5 3:7 4:6 3:8 3:5 2:7 3:6 2:8 | 2:5 1:7 2:6 1:8 1:5 2:7 1:6 2:8 | " +
+                "2:5 3:7 2:6 3:8 3:5 4:7 3:6 4:8 | 4:5 5:7 4:6 5:8 5:5 6:7 5:6 6:8"),
+            45, 90,
+        ),
+        notes(
+            "ech-mediator", 9, "Médiator alterné : quatre notes par temps",
+            "Échauffement de la main droite : chaque note est jouée quatre fois, en alternant bas-haut-bas-haut.",
+            "Petits gestes du poignet, le médiator dépasse à peine des doigts. Bas sur le temps, haut entre les temps, " +
+                "sans jamais faire deux fois le même sens d'affilée.",
+            tab(4, "6:0 6:0 6:0 6:0 6:3 6:3 6:3 6:3 5:0 5:0 5:0 5:0 5:2 5:2 5:2 5:2 | " +
+                "4:0 4:0 4:0 4:0 4:2 4:2 4:2 4:2 3:0 3:0 3:0 3:0 3:2 3:2 3:2 3:2"),
+            50, 90,
+        ),
+
+        // 10. Main gauche : détente et placement
+        Exercise(
+            "mg-pression", 10, "Juste assez de pression",
+            "Pose chaque accord, puis relâche les doigts jusqu'à ce que ça frise, et appuie à nouveau juste ce qu'il faut pour que ça sonne.",
+            "La plupart des débutants appuient deux à trois fois trop fort : la main se fatigue et se crispe. " +
+                "L'objectif est de trouver le minimum qui fait sonner l'accord.",
+            CHORD_CHECK, grid("G C D Em"),
+        ),
+        Exercise(
+            "mg-pivot-am-c", 10, "La mineur ↔ Do : le doigt pivot",
+            "Une minute de changements. Index et majeur ne bougent pas : seul l'annulaire change de corde.",
+            "Repère toujours les doigts communs à deux accords et laisse-les posés. Ici, seul l'annulaire voyage, de la corde de Sol à celle de La.",
+            CHANGES, grid("Am C"),
+        ),
+        Exercise(
+            "mg-pivot-c-f", 10, "Do ↔ petit Fa",
+            "Une minute de changements. L'index reste sur la 1re case de la corde de Si.",
+            "Garde l'index en appui comme un pivot, et pose les deux autres doigts en un seul geste.",
+            CHANGES, grid("C F"),
+        ),
+        Exercise(
+            "mg-em-g", 10, "Mi mineur ↔ Sol",
+            "Une minute de changements entre deux accords qui sonnent bien ensemble.",
+            "Détends la main entre les deux accords : relâche, déplace, pose. Le bras reste immobile.",
+            CHANGES, grid("Em G"),
+        ),
+        Exercise(
+            "mg-e-a", 10, "Mi ↔ La",
+            "Une minute de changements : la forme change complètement.",
+            "Visualise le prochain accord avant de bouger. Pose d'abord le doigt de la corde la plus grave.",
+            CHANGES, grid("E A"),
+        ),
+        Exercise(
+            "mg-temps-libre", 10, "Le 4e temps pour changer",
+            "Trois coups par mesure : le 4e temps est libre pour changer d'accord tranquillement.",
+            "Pendant le temps libre, décolle les doigts et forme le prochain accord en l'air, au-dessus des cordes, avant de le poser.",
+            RHYTHM, grid("C Am F G"), rhythm(1, "DDD."), 50, 90,
+        ),
+        notes(
+            "mg-1324", 10, "Doigts indépendants : 1-3-2-4",
+            "Un doigt par case, mais dans le désordre : index, annulaire, majeur, auriculaire. Puis à l'envers en redescendant.",
+            "Le doigt qui a joué reste posé tant que possible. Si l'annulaire et l'auriculaire « collent », ralentis : c'est normal, ils partagent un tendon.",
+            tab(2, "6:5 6:7 6:6 6:8 5:5 5:7 5:6 5:8 | 4:5 4:7 4:6 4:8 3:5 3:7 3:6 3:8 | 2:5 2:7 2:6 2:8 1:5 1:7 1:6 1:8 | " +
+                "1:8 1:6 1:7 1:5 2:8 2:6 2:7 2:5 | 3:8 3:6 3:7 3:5 4:8 4:6 4:7 4:5 | 5:8 5:6 5:7 5:5 6:8 6:6 6:7 6:5"),
+            45, 90,
+        ),
+        notes(
+            "mg-arpeges-1", 10, "Arpèges : Do, La mineur, Fa, Sol",
+            "Pose l'accord, puis joue ses cordes une par une : l'appli vérifie que chaque note sonne.",
+            "Garde l'accord posé pendant toute la mesure. Une note qui ne sonne pas = un doigt qui touche une corde voisine : arrondis-le.",
+            tab(2, "5:3 4:2 3:0 2:1 1:0 2:1 3:0 4:2 | 5:0 4:2 3:2 2:1 1:0 2:1 3:2 4:2 | " +
+                "4:3 3:2 2:1 1:1 2:1 3:2 4:3 3:2 | 6:3 5:2 4:0 3:0 2:0 1:3 2:0 3:0"),
+            50, 90,
+        ),
+        notes(
+            "mg-arpeges-2", 10, "Arpèges : Ré, La, Mi mineur, Mi",
+            "Quatre autres accords en arpège, une mesure chacun.",
+            "Entre Mi mineur et Mi, un seul doigt s'ajoute : l'index sur la 1re case de la corde de Sol.",
+            tab(2, "4:0 3:2 2:3 1:2 2:3 3:2 4:0 3:2 | 5:0 4:2 3:2 2:2 1:0 2:2 3:2 4:2 | " +
+                "6:0 5:2 4:2 3:0 2:0 1:0 2:0 3:0 | 6:0 5:2 4:2 3:1 2:0 1:0 2:0 3:1"),
+            50, 90,
+        ),
+
+        // 11. Techniques
+        notes(
+            "tech-hammer", 11, "Hammer-on",
+            "Joue la première note au médiator, puis frappe la case suivante avec un autre doigt sans regratter : la note sonne grâce au doigt seul.",
+            "Frappe vite et fort avec le bout du doigt, juste derrière la frette, comme un petit marteau. " +
+                "Les deux notes doivent avoir presque le même volume.",
+            tab(2, "5:5 5:7h 4:5 4:7h 3:5 3:7h 2:5 2:8h | 1:5 1:8h 2:5 2:8h 3:5 3:7h 4:5 4:7h"),
+            50, 100, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-pull", 11, "Pull-off",
+            "Les deux doigts sont posés ; joue la note haute, puis retire le doigt en tirant légèrement la corde vers le bas : la note grave sonne.",
+            "Ce n'est pas « lever » le doigt, c'est le tirer de côté pour pincer la corde. L'index reste bien appuyé sur la note du dessous.",
+            tab(2, "1:8 1:5p 2:8 2:5p 3:7 3:5p 4:7 4:5p | 5:7 5:5p 4:7 4:5p 3:7 3:5p 2:8 2:5p"),
+            50, 100, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-trille", 11, "Hammer et pull enchaînés",
+            "Une note au médiator, puis hammer, pull, hammer, pull… sans regratter : c'est un trille.",
+            "Garde l'index planté. Seul le doigt du haut bouge, et chaque note doit rester bien nette. Commence lentement.",
+            tab(4, "3:5 3:7h 3:5p 3:7h 3:5p 3:7h 3:5p 3:7h 2:5 2:8h 2:5p 2:8h 2:5p 2:8h 2:5p 2:8h"),
+            50, 90, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-slide", 11, "Slides",
+            "Joue une note, puis glisse le même doigt jusqu'à la case suivante sans relâcher la pression : on entend la note d'arrivée sans regratter.",
+            "Garde la même pression pendant toute la glissade, sinon le son s'arrête. Vise la case d'arrivée avec les yeux avant de partir.",
+            tab(2, "4:5 - 4:7/ - 3:5 - 3:7/ - | 3:7 - 3:9/ - 3:7\\ - 3:5\\ -"),
+            50, 90, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-bend", 11, "Bend d'un ton",
+            "Écoute d'abord la note visée, puis pousse la corde vers le haut jusqu'à atteindre exactement la même hauteur.",
+            "Bende avec l'annulaire, aidé du majeur et de l'index posés derrière lui sur la même corde. " +
+                "C'est le poignet qui tourne (comme pour tourner une poignée de porte), pas seulement les doigts qui poussent.",
+            tab(2, "2:5 - - - 3:7b - - - | 1:5 - - - 2:8b - - -"),
+            50, 80, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-bend-release", 11, "Bend et relâché",
+            "Monte la note d'un ton, relâche-la doucement sans regratter, puis enchaîne avec un pull-off.",
+            "Pendant le relâché, garde la pression sur la case : la note doit redescendre en continu, sans s'éteindre.",
+            tab(2, "3:7b - 3:7r - 3:5p - - - | 2:8b - 2:8r - 2:5p - - -"),
+            50, 80, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-vibrato", 11, "Vibrato",
+            "Des notes longues qu'on fait « chanter » en poussant et relâchant légèrement la corde, régulièrement.",
+            "Un vibrato régulier, ni trop large ni trop rapide : environ cinq petites oscillations par seconde. " +
+                "Comme pour le bend, le mouvement vient du poignet.",
+            tab(2, "1:5~ - - - - - - - | 2:8~ - - - - - - - | 3:7~ - - - - - - - | 4:7~ - - - - - - -"),
+            50, 80, scale = "penta-la-5",
+        ),
+        notes(
+            "tech-tout", 11, "Tout ensemble",
+            "Hammer-on, bend, relâché, pull-off et vibrato dans une seule phrase.",
+            "Écoute d'abord la phrase plusieurs fois. Chaque technique doit sonner aussi fort qu'une note jouée au médiator.",
+            tab(2, "5:5 5:7h 4:5 4:7h 3:5 3:7h - 3:7b | - 3:7r 3:5p - 4:7 4:5p - 4:7~"),
+            50, 90, scale = "penta-la-5",
+        ),
+
+        // 12. Gammes pour le solo
+        notes(
+            "gam-penta-mi", 12, "Pentatonique de Mi, cordes à vide",
+            "La première gamme du soliste : deux notes par corde, en montant puis en redescendant.",
+            "Doigt 2 sur la 2e case, doigt 3 sur la 3e. Joue chaque note bien séparée. " +
+                "Toutes les notes de cette gamme sonnent bien sur les grilles en Mi mineur.",
+            tab(2, "6:0 6:3 5:0 5:2 4:0 4:2 3:0 3:2 | 2:0 2:3 1:0 1:3 1:0 2:3 2:0 3:2 | 3:0 4:2 4:0 5:2 5:0 6:3 6:0 -"),
+            50, 110, scale = "penta-mi-0",
+        ),
+        notes(
+            "gam-penta-la", 12, "Pentatonique de La en 5e case",
+            "La position de solo la plus utilisée du rock et du blues.",
+            "Index en 5e case pour toutes les notes de la 5e case, annulaire en 7e, auriculaire en 8e. " +
+                "La note La (la fondamentale) est sur la 6e corde, la 4e corde et la 1re corde : repère-la.",
+            tab(2, "6:5 6:8 5:5 5:7 4:5 4:7 3:5 3:7 | 2:5 2:8 1:5 1:8 1:5 2:8 2:5 3:7 | 3:5 4:7 4:5 5:7 5:5 6:8 6:5 -"),
+            50, 110, scale = "penta-la-5",
+        ),
+        notes(
+            "gam-blues-la", 12, "Gamme blues de La",
+            "La pentatonique de La, plus la « blue note » (Mi bémol) sur la corde de La et sur la corde de Sol.",
+            "La blue note est une note de passage : elle crée une tension qu'on résout tout de suite sur la note voisine.",
+            tab(2, "6:5 6:8 5:5 5:6 5:7 4:5 4:7 3:5 | 3:7 3:8 2:5 2:8 1:5 1:8 1:5 2:8 | 2:5 3:8 3:7 3:5 4:7 4:5 5:7 5:6 | 5:5 6:8 6:5 - - - - -"),
+            50, 100, scale = "blues-la-5",
+        ),
+        notes(
+            "gam-penta-3", 12, "Pentatonique par groupes de trois",
+            "La gamme en triolets, trois notes à la fois : 1-2-3, 2-3-4, 3-4-5… Idéal pour ne plus jouer la gamme « bêtement » de bas en haut.",
+            "Compte « 1-2-3, 2-2-3 ». Médiator alterné strict : bas-haut-bas, puis haut-bas-haut.",
+            tab(3, "6:5 6:8 5:5 6:8 5:5 5:7 5:5 5:7 4:5 5:7 4:5 4:7 | 4:5 4:7 3:5 4:7 3:5 3:7 3:5 3:7 2:5 3:7 2:5 2:8 | 2:5 2:8 1:5 2:8 1:5 1:8 1:5 - - - - -"),
+            45, 90, scale = "penta-la-5",
+        ),
+        notes(
+            "gam-penta-sol-maj", 12, "Pentatonique majeure de Sol",
+            "Les mêmes cases que la pentatonique de Mi, mais on part du Sol et on y revient : le son devient joyeux.",
+            "Une même position peut servir deux gammes : tout dépend de la note autour de laquelle on tourne.",
+            tab(2, "6:3 5:0 5:2 4:0 4:2 3:0 3:2 2:0 | 2:3 1:0 1:3 - 1:0 2:3 2:0 3:2 | 3:0 4:2 4:0 5:2 5:0 6:3 - -"),
+            50, 110, scale = "penta-sol-maj-0",
+        ),
+
+        // 13. Licks
+        notes(
+            "lick-blues-1", 13, "Lick blues : le bend de la 3e corde",
+            "Un bend, un relâché, un pull-off, et on finit sur la fondamentale, sur un vrai blues shuffle en La.",
+            "Le shuffle balance : « Taaa-ga Taaa-ga ». Laisse respirer les silences, ils font partie du lick.",
+            tab(3, "3:7b - - - - 3:7r 3:5p - 4:7 - - - | 1:5 - - 2:8 - 2:5 4:7~ - - - - -"),
+            60, 90, backing = "blues-la", scale = "blues-la-5",
+        ),
+        notes(
+            "lick-blues-2", 13, "Lick blues : la descente",
+            "La pentatonique de La qui dévale, deux notes par corde, en swing.",
+            "Joue les notes par paires « longue-courte ». La dernière note, vibrée, doit chanter.",
+            tab(3, "1:8 - 1:5 2:8 - 2:5 3:7 - 3:5 4:7 - - | 4:5 - 5:7 5:5 - 6:8 6:5~ - - - - -"),
+            60, 90, backing = "blues-la", scale = "blues-la-5",
+        ),
+        notes(
+            "lick-blues-3", 13, "Lick blues : la blue note",
+            "Hammer-on à travers la blue note sur la corde de La, puis pull-offs sur la corde de Sol.",
+            "Les hammer-ons s'enchaînent avec l'index, le majeur et l'annulaire, sans regratter.",
+            tab(3, "5:5 - 5:6h 5:7h - 4:5 4:7 - - - - - | 3:5 - 3:7 3:8 - 3:7p 3:5p - 4:7 - - -"),
+            60, 90, backing = "blues-la", scale = "blues-la-5",
+        ),
+        notes(
+            "lick-rock-mi", 13, "Lick rock : pull-offs sur cordes à vide",
+            "Des pull-offs vers les cordes à vide, de l'aigu au grave, sur un rock en Mi mineur.",
+            "Le doigt qui tire fait sonner la corde à vide : tire-le légèrement vers le sol. Avec un peu de saturation, c'est très rock.",
+            tab(2, "1:3 1:0p 2:3 2:0p 3:2 3:0p 4:2 4:0p | 5:2 5:0p 6:3 - 6:0 - - -"),
+            70, 120, backing = "rock-mi", scale = "penta-mi-0",
+        ),
+        notes(
+            "lick-pop-sol", 13, "Mélodie pop en Sol",
+            "Une petite mélodie de quatre mesures, une par accord, avec un hammer-on et un slide.",
+            "Pense « chanter » plutôt que « jouer une gamme » : chaque mesure se termine sur une note de l'accord.",
+            tab(2, "3:0 - 3:2 - 2:0 - 2:3 - | 2:3 - 2:0 - 3:2 - - - | 4:2 - 4:5/ - 3:2 - 2:0 - | 2:0 2:3h - 2:0 3:2 - 3:0 -"),
+            60, 100, backing = "pop-sol", scale = "penta-sol-maj-0",
+        ),
+        notes(
+            "lick-funk-mi", 13, "Riff funk en Mi",
+            "Des notes courtes en doubles croches, bien calées sur le groove.",
+            "Étouffe chaque note juste après l'avoir jouée en relâchant la pression de la main gauche : c'est ce qui rend le funk percutant.",
+            tab(4, "6:0 - - 6:3 - - 5:0 - 5:2 - - - 5:0 - 6:3 - | 4:2 - - 4:0 - - 5:2 - 5:0 - - - 6:3 - 6:0 -"),
+            60, 92, backing = "funk-mi", scale = "penta-mi-0",
+        ),
+
+        // 14. Solos simples
+        notes(
+            "solo-rock-mi", 14, "Premier solo : rock en Mi mineur",
+            "Huit mesures sur la pentatonique de Mi à vide, sur un accompagnement rock.",
+            "Écoute-le plusieurs fois avant de le jouer. Commence lentement, puis laisse le tempo monter. " +
+                "Quand tu le connais, joue-le à ta façon : change une note, ajoute un hammer-on…",
+            tab(2, "6:0 - 6:3 - 5:0 - 5:2 - | 4:2 - - - 4:0 - 4:2 - | 3:0 - 3:2 - 3:0 - 4:2 - | 4:0 - - - 5:2 - - - | " +
+                "1:0 - 1:3 - 1:0 - 2:3 - | 2:0 - 2:3 - 2:0 - - - | 3:2 - 3:0 - 4:2 - 3:0 - | 4:2~ - - - - - - -"),
+            70, 100, backing = "rock-mi", scale = "penta-mi-0",
+        ),
+        notes(
+            "solo-blues-la", 14, "Solo blues en La : 12 mesures",
+            "Un vrai chorus de blues sur toute la grille, en reprenant les licks du niveau précédent.",
+            "Repère les changements d'accords : le bend sur Ré7 (mesure 5) vise la quinte de l'accord, " +
+                "celui sur Mi7 (mesure 9) vise sa fondamentale. Ces notes « collent » à l'accord.",
+            tab(3, "3:7b - - - - 3:7r 3:5p - 4:7 - - - | 1:5 - - 2:8 - 2:5 4:7~ - - - - - | " +
+                "2:5 - 2:8 - - 2:5 3:7 - - 3:5 - - | 4:7~ - - - - - - - - - - - | " +
+                "2:8b - - - - 2:8r 2:5p - 3:7 - - - | 3:5 - - 4:7 - - 4:5 - - - - - | " +
+                "1:8 - 1:5 2:8 - 2:5 3:7 - 3:5 4:7 - - | 4:5 - 5:7 5:5 - 6:8 6:5~ - - - - - | " +
+                "2:5 - - - - - 3:7b - - - - - | 3:7r - 3:5p - - 4:7 - - - - - - | " +
+                "5:5 - 5:6h 5:7h - 4:5 4:7 - - - - - | 3:5 - 3:7 3:8 - 3:7p 3:5p - 4:7 - 5:7 -"),
+            60, 90, backing = "blues-la", scale = "blues-la-5",
+        ),
+        notes(
+            "solo-ballade-lam", 14, "Ballade en La mineur : faire chanter les notes",
+            "Huit mesures lentes avec des bends et du vibrato, sur une ballade.",
+            "Moins de notes, plus d'expression : chaque note longue reçoit un vibrato, et les bends doivent tomber juste.",
+            tab(2, "1:5~ - - - - - 1:8 - | 2:8b - - - 2:8r - 2:5p - | 3:5 - - - 3:7 - 2:5 - | 2:8 - 2:5 - 3:7~ - - - | " +
+                "4:7 - 3:5 - 3:7 - 2:5 - | 2:8 - 1:5 - 1:8 - 1:5 - | 2:8 - 2:5 - 3:7 - 3:5 - | 3:7b~ - - - - - - -"),
+            56, 76, backing = "ballade-lam", scale = "penta-la-5",
+        ),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id }
@@ -246,6 +538,12 @@ object Exercises {
         6 -> "Niveau 6 · Power chords et palm mute"
         7 -> "Niveau 7 · Styles"
         8 -> "Niveau 8 · Accords barrés"
+        9 -> "Niveau 9 · Échauffement"
+        10 -> "Niveau 10 · Main gauche : détente et placement"
+        11 -> "Niveau 11 · Techniques : hammer, pull, slide, bend, vibrato"
+        12 -> "Niveau 12 · Gammes pour le solo"
+        13 -> "Niveau 13 · Licks sur accompagnement"
+        14 -> "Niveau 14 · Solos simples"
         else -> "Niveau $level"
     }
 }

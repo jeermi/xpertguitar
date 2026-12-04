@@ -55,7 +55,7 @@ fun ExercisesScreen(store: ProgressStore, nav: Nav) {
                             Spacer(Modifier.height(2.dp))
                             Row {
                                 Text(
-                                    ex.chords.map { it.shape.symbol }.distinct().joinToString(" · "),
+                                    if (ex.kind == ExerciseKind.NOTES) "🎼 tablature" else ex.chords.map { it.shape.symbol }.distinct().joinToString(" · "),
                                     color = X.Jaune, style = MaterialTheme.typography.labelLarge,
                                 )
                                 Spacer(Modifier.width(10.dp))
@@ -65,6 +65,7 @@ fun ExercisesScreen(store: ProgressStore, nav: Nav) {
                                         ExerciseKind.CHORD_CHECK -> "sans tempo"
                                         ExerciseKind.CHANGES -> "1 minute"
                                         ExerciseKind.RHYTHM -> "${r?.arrows ?: ""}  ${ex.startBpm}→${ex.targetBpm}"
+                                        ExerciseKind.NOTES -> (ex.backing?.let { "avec accompagnement  " } ?: "") + "${ex.startBpm}→${ex.targetBpm}"
                                     },
                                     color = X.Texte2, style = MaterialTheme.typography.bodyMedium,
                                 )
@@ -79,7 +80,7 @@ fun ExercisesScreen(store: ProgressStore, nav: Nav) {
                                     } else {
                                         Pill("Record ${best.accuracy} %", if (best.accuracy >= 80) X.Vert else X.Jaune)
                                     }
-                                    if (best.bpm > 0 && ex.kind == ExerciseKind.RHYTHM) {
+                                    if (best.bpm > 0 && (ex.kind == ExerciseKind.RHYTHM || ex.kind == ExerciseKind.NOTES)) {
                                         Spacer(Modifier.width(8.dp))
                                         Pill("${best.bpm} BPM")
                                     }

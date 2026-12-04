@@ -15,7 +15,8 @@ class PitchDetector(val rate: Int, val window: Int = 2048, minHz: Double = 60.0,
 
     /** Hauteur en Hz et clarté 0..1 (1 = son parfaitement périodique), ou null si pas de note nette. */
     fun detect(x: FloatArray, offset: Int = 0): Pair<Double, Double>? {
-        val n = window - tauMax
+        // tau va jusqu'à tauMax + 1 : on s'arrête avant pour ne pas lire au-delà de la fenêtre.
+        val n = window - tauMax - 1
         var energy = 0.0
         for (i in 0 until window) energy += x[offset + i] * x[offset + i]
         if (energy / window < 1e-8) return null
