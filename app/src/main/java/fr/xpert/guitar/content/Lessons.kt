@@ -289,7 +289,7 @@ object Lessons {
                 ),
                 Block.Advice(
                     "Pose un accord et appuie jusqu'à ce qu'il sonne bien. Relâche peu à peu jusqu'à ce que ça frise, puis ré-appuie juste ce qu'il faut. " +
-                        "Ce minimum est bien plus faible que ce qu'on croit. Exercice « Juste assez de pression » au niveau 10.",
+                        "Ce minimum est bien plus faible que ce qu'on croit. Exercice « Juste assez de pression » au niveau 9.",
                     Illus.FINGERTIPS, "Juste assez de pression",
                 ),
                 Block.Advice(
@@ -300,7 +300,7 @@ object Lessons {
                 Block.Tab(
                     tab(2, "6:5 6:6 6:7 6:8 5:5 5:6 5:7 5:8"), 70, "Le chromatique 1-2-3-4",
                     "Un doigt par case, de l'index à l'auriculaire, sur chaque corde. Lentement, en gardant les doigts près des cordes. " +
-                        "Puis l'araignée (niveau 9) pour l'indépendance des doigts.",
+                        "Puis l'araignée (dans « Échauffement ») pour l'indépendance des doigts.",
                 ),
                 Block.Section("Poser les accords plus facilement"),
                 Block.Text(
@@ -316,7 +316,7 @@ object Lessons {
                 ),
                 Block.Tip(
                     "Routine de 5 minutes : étirements, chromatique en 5e case, araignée, puis deux changements d'accords d'une minute. " +
-                        "Tout est dans les niveaux 9 et 10 des exercices."
+                        "Tout est dans « Échauffement » et dans le niveau 9 des exercices."
                 ),
                 Block.Warning(
                     "Le bout des doigts peut être sensible les premières semaines : c'est normal. Une douleur dans le poignet, l'avant-bras " +
@@ -409,7 +409,7 @@ object Lessons {
                 ),
                 Block.Tip(
                     "Lance un backing track (accueil, « Backing tracks ») et improvise avec seulement trois notes de la gamme. Quand ça sonne, ajoute-en une. " +
-                        "Puis rejoue les licks du niveau 13 dessus, à ta façon."
+                        "Puis rejoue les licks du niveau 12 dessus, à ta façon."
                 ),
             ),
         ),

@@ -34,7 +34,6 @@ import fr.xpert.guitar.ui.theme.X
 @Composable
 fun HomeScreen(store: ProgressStore, nav: Nav) {
     val read = store.lessonsRead().size
-    val bests = store.bests()
     val minutes = store.totalPracticeSeconds() / 60
     Column(
         Modifier
@@ -73,8 +72,18 @@ fun HomeScreen(store: ProgressStore, nav: Nav) {
         ) { nav.go(Screen.Chords) }
         Spacer(Modifier.height(12.dp))
         MenuCard(
-            "🎯", "Exercices", "Accords, rythmiques, échauffements, techniques, gammes et solos : l'appli écoute ta guitare",
-            "${bests.size} exercice${if (bests.size > 1) "s" else ""} joué${if (bests.size > 1) "s" else ""} sur ${Exercises.all.size}",
+            "🔥", "Échauffement", "5 minutes avant chaque séance : chromatique, araignée, médiator alterné",
+            "Toujours ouvert",
+        ) { nav.go(Screen.Level(fr.xpert.guitar.practice.Exercises.WARMUP)) }
+        Spacer(Modifier.height(12.dp))
+        MenuCard(
+            "🎯", "Exercices", "${Exercises.levels.size} niveaux : accords, rythmiques, techniques, gammes et solos. L'appli écoute ta guitare.",
+            run {
+                val passed = fr.xpert.guitar.practice.Progression.passedIds(store.history())
+                val cur = fr.xpert.guitar.practice.Progression.current(passed, store.forcedUnlocks())
+                val done = Exercises.path.count { it.id in passed }
+                (cur?.let { "Niveau ${it.level} · " } ?: "") + "$done / ${Exercises.path.size} validés"
+            },
         ) { nav.go(Screen.Exercises) }
 
         Spacer(Modifier.height(12.dp))

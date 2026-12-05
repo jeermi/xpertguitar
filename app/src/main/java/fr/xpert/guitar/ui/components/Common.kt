@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -164,7 +165,7 @@ fun PrimaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Un
         onClick = onClick,
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        colors = ButtonDefaults.buttonColors(containerColor = X.Orange, contentColor = X.Texte),
+        colors = ButtonDefaults.buttonColors(containerColor = X.OrangeFonce, contentColor = X.Texte),
         contentPadding = PaddingValues(horizontal = 22.dp, vertical = 14.dp),
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
@@ -195,5 +196,24 @@ fun ScreenHeader(title: String, onBack: () -> Unit) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = X.Texte)
         }
         Text(title, style = MaterialTheme.typography.titleLarge, color = X.Texte)
+    }
+}
+
+/**
+ * Barre d'actions fixée en bas de l'écran (ex. « Écouter » / « À moi ! ») : les boutons principaux
+ * restent visibles quelle que soit la longueur de la page au-dessus.
+ */
+@Composable
+fun ActionBar(content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().background(X.Fond.copy(alpha = 0.97f))) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(X.CarteBord))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
     }
 }

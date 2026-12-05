@@ -4,22 +4,6 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class SessionRecord(
-    val exerciseId: String,
-    val title: String,
-    val atMillis: Long,
-    val durationSec: Int,
-    val accuracy: Int,
-    val bpm: Int,
-    val meanDeltaMs: Int,
-    /** Accords justes en % (-1 si non jugé). */
-    val chordAccuracy: Int = -1,
-    /** Changements d'accords justes en une minute (exercices de changement), sinon 0. */
-    val changes: Int = 0,
-)
-
-data class BestScore(val accuracy: Int, val bpm: Int, val sessions: Int, val chordAccuracy: Int = -1, val changes: Int = 0)
-
 /** Progression et réglages, stockés localement (rien ne quitte le téléphone). */
 class ProgressStore(context: Context) {
     private val prefs = context.getSharedPreferences("xpert_guitar", Context.MODE_PRIVATE)
@@ -49,6 +33,14 @@ class ProgressStore(context: Context) {
 
     fun chordsMastered(): Set<String> = prefs.getStringSet("chords_ok", emptySet())!!.toSet()
 
+    /** Exercices débloqués à la main (quadruple tap), sans avoir validé le précédent. */
+    fun forceUnlock(id: String) {
+        val set = prefs.getStringSet("forced", emptySet())!!.toMutableSet()
+        if (set.add(id)) prefs.edit().putStringSet("forced", set).apply()
+    }
+
+    fun forcedUnlocks(): Set<String> = prefs.getStringSet("forced", emptySet())!!.toSet()
+
     var metronomeBpm: Int
         get() = prefs.getInt("metronome_bpm", 80)
         set(v) = prefs.edit().putInt("metronome_bpm", v).apply()
@@ -72,7 +64,7 @@ class ProgressStore(context: Context) {
         arr.put(JSONObject().apply {
             put("id", r.exerciseId); put("title", r.title); put("at", r.atMillis)
             put("dur", r.durationSec); put("acc", r.accuracy); put("bpm", r.bpm); put("delta", r.meanDeltaMs)
-            put("chords", r.chordAccuracy); put("changes", r.changes)
+            put("chords", r.chordAccuracy); put("changes", r.changes); put("done", r.completed)
         })
         val trimmed = JSONArray()
         val from = maxOf(0, arr.length() - 300)
@@ -88,7 +80,7 @@ class ProgressStore(context: Context) {
             SessionRecord(
                 o.getString("id"), o.getString("title"), o.getLong("at"), o.getInt("dur"),
                 o.getInt("acc"), o.getInt("bpm"), o.optInt("delta", 0),
-                o.optInt("chords", -1), o.optInt("changes", 0),
+                o.optInt("chords", -1), o.optInt("changes", 0), o.optBoolean("done", true),
             )
         }
     }

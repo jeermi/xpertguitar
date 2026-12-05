@@ -84,7 +84,7 @@ fun ChordTrainerScreen(ex: Exercise, engine: AudioEngine, store: ProgressStore, 
         running = true
     }
 
-    fun finish() {
+    fun finish(completed: Boolean = true) {
         running = false
         finished = true
         if (attempts > 0) {
@@ -94,6 +94,7 @@ fun ChordTrainerScreen(ex: Exercise, engine: AudioEngine, store: ProgressStore, 
                     durationSec = ((System.nanoTime() - startedAt) / 1_000_000_000L).toInt(),
                     accuracy = oks * 100 / attempts, bpm = 0, meanDeltaMs = 0,
                     changes = if (ex.kind == ExerciseKind.CHANGES) oks else 0,
+                    completed = completed,
                 )
             )
         }
@@ -149,13 +150,10 @@ fun ChordTrainerScreen(ex: Exercise, engine: AudioEngine, store: ProgressStore, 
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             when {
-                finished -> TrainerSummary(ex, oks, attempts, onRetry = { start() }, onNext = {
-                    val next = Exercises.all.getOrNull(Exercises.all.indexOf(ex) + 1)
-                    nav.back()
-                    if (next != null) nav.go(Screen.Exercise(next.id))
-                })
+                finished -> TrainerSummary(ex, oks, attempts, store, nav, onRetry = { start() })
                 !running -> {
                     Text(ex.description, style = MaterialTheme.typography.bodyLarge)
+                    RequirementBanner(ex, store)
                     Tip(ex.tip)
                     if (!store.isMicCalibrated) {
                         XCard(onClick = { nav.go(Screen.MicSetup) }) {
@@ -174,7 +172,7 @@ fun ChordTrainerScreen(ex: Exercise, engine: AudioEngine, store: ProgressStore, 
                     }
                     Text(
                         if (ex.kind == ExerciseKind.CHANGES)
-                            "Tu as une minute : joue ${shapes[0].symbol}, puis ${shapes[1].symbol}, puis ${shapes[0].symbol}… Chaque accord juste compte un changement. Vise 30, puis 60."
+                            "Tu as une minute : joue ${shapes[0].symbol}, puis ${shapes[1].symbol}, puis ${shapes[0].symbol}… Chaque accord juste compte un changement. Vise 20, puis 30, puis 60."
                         else
                             "Pose l'accord, gratte une fois et laisse sonner. Il faut deux accords justes pour passer au suivant.",
                         color = X.Texte2,
@@ -210,7 +208,7 @@ fun ChordTrainerScreen(ex: Exercise, engine: AudioEngine, store: ProgressStore, 
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         SecondaryButton("🔊 Écouter", Modifier.weight(1f)) { engine.scheduler = StrumPlayer.chord(engine, target, arpeggio = false) }
-                        PrimaryButton("■ Terminer", Modifier.weight(1f)) { finish() }
+                        PrimaryButton("■ Terminer", Modifier.weight(1f)) { finish(completed = ex.kind == ExerciseKind.CHANGES) }
                     }
                 }
             }
@@ -254,17 +252,18 @@ fun VerdictCard(last: StrumVerdict?, now: Long, target: Shape) {
 }
 
 @Composable
-private fun TrainerSummary(ex: Exercise, oks: Int, attempts: Int, onRetry: () -> Unit, onNext: () -> Unit) {
+private fun TrainerSummary(ex: Exercise, oks: Int, attempts: Int, store: ProgressStore, nav: Nav, onRetry: () -> Unit) {
     val pct = if (attempts > 0) oks * 100 / attempts else 0
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Spacer(Modifier.height(8.dp))
         if (ex.kind == ExerciseKind.CHANGES) {
-            Text("$oks", fontSize = 64.sp, color = if (oks >= 30) X.Vert else X.Jaune)
+            Text("$oks", fontSize = 64.sp, color = if (oks >= fr.xpert.guitar.practice.Progression.CHANGES_MIN) X.Vert else X.Jaune)
             Text("changements justes en une minute", color = X.Texte2)
         } else {
             Text("$pct %", fontSize = 64.sp, color = if (pct >= 80) X.Vert else X.Jaune)
             Text("d'accords justes ($oks sur $attempts essais)", color = X.Texte2)
         }
+        ValidationBanner(ex, store)
         XCard {
             Text("➡️ La suite", color = X.Jaune, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(4.dp))
@@ -280,9 +279,6 @@ private fun TrainerSummary(ex: Exercise, oks: Int, attempts: Int, onRetry: () ->
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton("↻ Recommencer", Modifier.weight(1f), onRetry)
-            PrimaryButton("Exercice suivant", Modifier.weight(1f), onNext)
-        }
+        SummaryButtons(ex, store, nav, onRetry)
     }
 }

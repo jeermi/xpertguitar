@@ -32,6 +32,7 @@ import fr.xpert.guitar.ui.screens.ChordDetailScreen
 import fr.xpert.guitar.ui.screens.CreditsScreen
 import fr.xpert.guitar.ui.screens.BackingScreen
 import fr.xpert.guitar.ui.screens.BackingsScreen
+import fr.xpert.guitar.ui.screens.LevelScreen
 
 sealed interface Screen {
     data object Home : Screen
@@ -47,6 +48,7 @@ sealed interface Screen {
     data object Name : Screen
     data object Progress : Screen
     data object MicSetup : Screen
+    data class Level(val level: Int) : Screen
     data object Backings : Screen
     data class Backing(val id: String) : Screen
 }
@@ -91,8 +93,9 @@ fun XpertGuitarApp(engine: AudioEngine, store: ProgressStore) {
                 Screen.Name -> WelcomeScreen(store, nav)
                 Screen.Progress -> ProgressScreen(store, nav)
                 Screen.MicSetup -> MicSetupScreen(engine, store, nav)
+                is Screen.Level -> LevelScreen(s.level, store, nav)
                 Screen.Backings -> BackingsScreen(nav)
-                is Screen.Backing -> BackingScreen(s.id, engine, nav)
+                is Screen.Backing -> BackingScreen(s.id, engine, store, nav)
             }
             }
         }
