@@ -10,9 +10,11 @@ Même famille que [XPert Drum](https://github.com/jeermi/xpertdrum) : charte et 
   lire les accords et les rythmiques, s'accorder, étouffer les cordes, bien travailler, s'échauffer et détendre la main gauche,
   lire une tablature et les techniques du solo, improviser). Les dessins montrent la posture,
   les doigts, la tenue du médiator, le geste du poignet ; les accords et rythmiques d'exemple s'écoutent.
-- **Exercices** : 68 exercices sur 14 niveaux : premiers accords, enchaînements, gratter en rythme, croches et aller-retour,
-  rythmique pop, power chords et palm mute, styles, accords barrés, puis échauffement (chromatique, araignée, médiator alterné),
-  main gauche (pression, doigts pivots, arpèges), techniques (hammer-on, pull-off, slide, bend, relâché, vibrato),
+- **Parcours obligatoire** : la liste des exercices ouvre sur 13 niveaux ; chaque niveau ouvre sur ses exercices. Un exercice
+  validé (objectif affiché avant de jouer : précision, notes justes, changements par minute…) débloque le suivant. Pour sauter
+  une étape, toucher 4 fois de suite un exercice ou un niveau verrouillé. L'**échauffement** est à part et toujours ouvert.
+- **Exercices** : 68 exercices (4 d'échauffement + 64 sur 13 niveaux) : premiers accords, enchaînements, gratter en rythme, croches et aller-retour,
+  rythmique pop, power chords et palm mute, styles, accords barrés, puis main gauche (pression, doigts pivots, arpèges), techniques (hammer-on, pull-off, slide, bend, relâché, vibrato),
   gammes pour le solo (pentatoniques, gamme blues), licks sur accompagnement et 3 solos simples. Quatre sortes :
   - un accord à la fois : l'appli écoute et dit si l'accord sonne juste, sinon quelle corde vérifier ;
   - changements d'accords en une minute ;

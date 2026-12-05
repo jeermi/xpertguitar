@@ -50,6 +50,7 @@ import fr.xpert.guitar.practice.NoteSession
 import fr.xpert.guitar.practice.NoteStats
 import fr.xpert.guitar.ui.Nav
 import fr.xpert.guitar.ui.Screen
+import fr.xpert.guitar.ui.components.ActionBar
 import fr.xpert.guitar.ui.components.PrimaryButton
 import fr.xpert.guitar.ui.components.ScaleDiagram
 import fr.xpert.guitar.ui.components.ScreenHeader
@@ -134,16 +135,7 @@ fun NotesExerciseScreen(ex: Exercise, engine: AudioEngine, store: ProgressStore,
         ScreenHeader(ex.title) { nav.back() }
         when {
             s != null -> NotesRunningView(s, if (!s.demo) mic else null, noteStream, store.micThreshold) { stop(showSummary = true) }
-            sum != null -> NotesSummaryView(
-                ex, sum,
-                onRetry = { summary = null },
-                onNext = {
-                    val i = Exercises.all.indexOf(ex)
-                    val next = Exercises.all.getOrNull(i + 1)
-                    nav.back()
-                    if (next != null) nav.go(Screen.Exercise(next.id))
-                },
-            )
+            sum != null -> NotesSummaryView(ex, sum, store, nav, onRetry = { summary = null })
             else -> NotesSetupView(
                 ex, store, startBpm, { startBpm = it }, ramp, { ramp = it }, metronome, { metronome = it }, drums, { drums = it },
                 onListen = { start(demo = true) },
@@ -170,14 +162,16 @@ private fun NotesSetupView(
 ) {
     val phrase = ex.phrase ?: return
     val track = ex.backing?.let { Backings.byId(it) }
+    Column(Modifier.fillMaxSize()) {
     Column(
         Modifier
-            .fillMaxSize()
+            .weight(1f)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(ex.description, style = MaterialTheme.typography.bodyLarge)
+        RequirementBanner(ex, store)
         Column(
             Modifier
                 .fillMaxWidth()
@@ -258,11 +252,12 @@ private fun NotesSetupView(
                 "et son placement. Les notes liées (hammer-on, pull-off, slide) sont jugées sur la note seulement.",
             color = X.Texte2,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton("▶ Écouter", Modifier.weight(1f), onListen)
-            PrimaryButton("🎸 À moi !", Modifier.weight(1f), onPlay)
-        }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
+    }
+    ActionBar {
+        SecondaryButton("▶ Écouter", Modifier.weight(1f), onListen)
+        PrimaryButton("🎸 À moi !", Modifier.weight(1f), onPlay)
+    }
     }
 }
 
@@ -397,7 +392,7 @@ private fun NotesRunningView(s: NoteSession, mic: MicListener?, stream: NoteStre
 }
 
 @Composable
-private fun NotesSummaryView(ex: Exercise, sum: NotesSummary, onRetry: () -> Unit, onNext: () -> Unit) {
+private fun NotesSummaryView(ex: Exercise, sum: NotesSummary, store: ProgressStore, nav: Nav, onRetry: () -> Unit) {
     val r = sum.record
     val st = sum.stats
     Column(
@@ -421,6 +416,7 @@ private fun NotesSummaryView(ex: Exercise, sum: NotesSummary, onRetry: () -> Uni
             color = if (r.accuracy >= 80) X.Vert else X.Jaune,
             style = MaterialTheme.typography.titleMedium,
         )
+        ValidationBanner(ex, store)
         XCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 StatChip("Pile", st.perfect, X.Vert)
@@ -456,11 +452,7 @@ private fun NotesSummaryView(ex: Exercise, sum: NotesSummary, onRetry: () -> Uni
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton("↻ Recommencer", Modifier.weight(1f), onRetry)
-            val isLast = Exercises.all.lastOrNull() == ex
-            PrimaryButton(if (isLast) "Retour à la liste" else "Exercice suivant", Modifier.weight(1f), onNext)
-        }
+        SummaryButtons(ex, store, nav, onRetry)
         Spacer(Modifier.height(16.dp))
     }
 }

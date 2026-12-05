@@ -37,7 +37,10 @@ import fr.xpert.guitar.music.Notes
 import fr.xpert.guitar.music.Scales
 import fr.xpert.guitar.practice.BackingPlayer
 import fr.xpert.guitar.practice.Backings
+import fr.xpert.guitar.practice.ExStatus
 import fr.xpert.guitar.practice.ExerciseKind
+import fr.xpert.guitar.practice.Progression
+import androidx.compose.ui.draw.alpha
 import fr.xpert.guitar.practice.Exercises
 import fr.xpert.guitar.ui.Nav
 import fr.xpert.guitar.ui.Screen
@@ -89,7 +92,7 @@ fun BackingsScreen(nav: Nav) {
 
 /** Lecture d'un accompagnement, avec la grille qui avance et la gamme à utiliser. */
 @Composable
-fun BackingScreen(id: String, engine: AudioEngine, nav: Nav) {
+fun BackingScreen(id: String, engine: AudioEngine, store: fr.xpert.guitar.data.ProgressStore, nav: Nav) {
     val track = Backings.byId(id) ?: return
     var bpm by remember { mutableIntStateOf(track.bpm) }
     var player by remember { mutableStateOf<BackingPlayer?>(null) }
@@ -208,10 +211,19 @@ fun BackingScreen(id: String, engine: AudioEngine, nav: Nav) {
             val related = Exercises.all.filter { it.kind == ExerciseKind.NOTES && it.backing == track.id }
             if (related.isNotEmpty()) {
                 SectionLabel("Licks et solos sur cet accompagnement")
+                val passed = remember { Progression.passedIds(store.history()) }
+                val forced = remember { store.forcedUnlocks() }
                 for (ex in related) {
-                    XCard(onClick = { nav.go(Screen.Exercise(ex.id)) }) {
-                        Text(ex.title, style = MaterialTheme.typography.titleMedium)
-                        Text(ex.description, color = X.Texte2, style = MaterialTheme.typography.bodyMedium)
+                    val locked = Progression.status(ex, passed, forced) == ExStatus.LOCKED
+                    XCard(
+                        Modifier.alpha(if (locked) 0.55f else 1f),
+                        onClick = if (locked) null else ({ nav.go(Screen.Exercise(ex.id)) }),
+                    ) {
+                        Text((if (locked) "🔒 " else "") + ex.title, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (locked) "${Exercises.levelTitle(ex.level)} : se débloque dans le parcours." else ex.description,
+                            color = X.Texte2, style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 }
             }

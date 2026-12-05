@@ -52,6 +52,7 @@ import fr.xpert.guitar.practice.PracticeSession
 import fr.xpert.guitar.practice.Stats
 import fr.xpert.guitar.ui.Nav
 import fr.xpert.guitar.ui.Screen
+import fr.xpert.guitar.ui.components.ActionBar
 import fr.xpert.guitar.ui.components.PrimaryButton
 import fr.xpert.guitar.ui.components.ScreenHeader
 import fr.xpert.guitar.ui.components.StrumLane
@@ -149,16 +150,7 @@ private fun RhythmExerciseScreen(ex: Exercise, engine: AudioEngine, store: Progr
         ScreenHeader(ex.title) { nav.back() }
         when {
             s != null -> RunningView(s, if (!s.demo) mic else null, store.micThreshold) { stop(showSummary = true) }
-            sum != null -> SummaryView(
-                ex, sum,
-                onRetry = { summary = null },
-                onNext = {
-                    val i = Exercises.all.indexOf(ex)
-                    val next = Exercises.all.getOrNull(i + 1)
-                    nav.back()
-                    if (next != null) nav.go(Screen.Exercise(next.id))
-                },
-            )
+            sum != null -> SummaryView(ex, sum, store, nav, onRetry = { summary = null })
             else -> SetupView(
                 ex, store, startBpm, { startBpm = it }, ramp, { ramp = it }, metronome, { metronome = it },
                 onListen = { start(demo = true) },
@@ -180,14 +172,16 @@ private fun SetupView(
     onPlay: () -> Unit,
     onCalibrate: () -> Unit,
 ) {
+    Column(Modifier.fillMaxSize()) {
     Column(
         Modifier
-            .fillMaxSize()
+            .weight(1f)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(ex.description, style = MaterialTheme.typography.bodyLarge)
+        RequirementBanner(ex, store)
         Column(
             Modifier
                 .fillMaxWidth()
@@ -246,11 +240,12 @@ private fun SetupView(
             "Le micro écoute ta guitare : gratte quand les flèches touchent la barre jaune. Il juge le placement de chaque coup et la justesse de chaque accord.",
             color = X.Texte2,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton("▶ Écouter", Modifier.weight(1f), onListen)
-            PrimaryButton("🎸 À moi !", Modifier.weight(1f), onPlay)
-        }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(8.dp))
+    }
+    ActionBar {
+        SecondaryButton("▶ Écouter", Modifier.weight(1f), onListen)
+        PrimaryButton("🎸 À moi !", Modifier.weight(1f), onPlay)
+    }
     }
 }
 
@@ -408,7 +403,7 @@ fun StatChip(label: String, value: Int, color: Color) {
 }
 
 @Composable
-private fun SummaryView(ex: Exercise, sum: Summary, onRetry: () -> Unit, onNext: () -> Unit) {
+private fun SummaryView(ex: Exercise, sum: Summary, store: ProgressStore, nav: Nav, onRetry: () -> Unit) {
     val r = sum.record
     val st = sum.stats
     Column(
@@ -427,6 +422,7 @@ private fun SummaryView(ex: Exercise, sum: Summary, onRetry: () -> Unit, onNext:
             style = MaterialTheme.typography.headlineLarge,
         )
         Text("de précision rythmique · jusqu'à ${r.bpm} BPM", color = X.Texte2)
+        ValidationBanner(ex, store)
         if (r.chordAccuracy >= 0) {
             Text(
                 "Accords justes : ${r.chordAccuracy} % (${st.chordsOk} sur ${st.chordsJudged})",
@@ -465,11 +461,7 @@ private fun SummaryView(ex: Exercise, sum: Summary, onRetry: () -> Unit, onNext:
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SecondaryButton("↻ Recommencer", Modifier.weight(1f), onRetry)
-            val isLast = Exercises.all.lastOrNull() == ex
-            PrimaryButton(if (isLast) "Retour à la liste" else "Exercice suivant", Modifier.weight(1f), onNext)
-        }
+        SummaryButtons(ex, store, nav, onRetry)
         Spacer(Modifier.height(16.dp))
     }
 }
